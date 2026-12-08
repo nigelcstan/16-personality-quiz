@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>16 Personality Quiz</title>
+<style>
+  :root { --bg:#f6f5f2; --card:#ffffff; --ink:#1d1d1f; --muted:#6b6b70; --accent:#3b5bdb; --accent-soft:#e7ecfd; --line:#e2e2e6; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#16161a; --card:#202026; --ink:#f2f2f5; --muted:#9a9aa3; --accent:#8fa8ff; --accent-soft:#2a2f4a; --line:#33333c; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; }
+  .wrap { width:100%; max-width:560px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:28px; }
+  h1 { font-size:1.5rem; margin:0 0 8px; }
+  p { line-height:1.55; margin:0 0 12px; }
+  .muted { color:var(--muted); font-size:.9rem; }
+  .btn { font:inherit; border:1px solid var(--line); background:var(--card); color:var(--ink); padding:14px 16px; border-radius:12px; cursor:pointer; width:100%; text-align:left; margin-top:10px; transition:border-color .15s, background .15s; }
+  .btn:hover, .btn:focus-visible { border-color:var(--accent); background:var(--accent-soft); outline:none; }
+  .btn.primary { background:var(--accent); color:#fff; border-color:var(--accent); text-align:center; font-weight:600; }
+  .btn.primary:hover { opacity:.9; background:var(--accent); }
+  .btn.ghost { width:auto; display:inline-block; text-align:center; padding:10px 14px; margin-top:0; }
+  .progress { height:6px; background:var(--line); border-radius:99px; overflow:hidden; margin-bottom:18px; }
+  .progress > div { height:100%; background:var(--accent); width:0; transition:width .25s; }
+  .step { font-size:.85rem; color:var(--muted); margin-bottom:6px; }
+  .q { font-size:1.2rem; font-weight:600; margin:0 0 6px; line-height:1.4; }
+  .hidden { display:none !important; }
+  .code { font-size:3rem; font-weight:800; letter-spacing:.08em; color:var(--accent); margin:4px 0 0; line-height:1.1; }
+  .name { font-size:1.2rem; font-weight:600; margin:0 0 10px; }
+  .bar { margin:14px 0; }
+  .bar-head { display:flex; justify-content:space-between; font-size:.9rem; margin-bottom:6px; }
+  .bar-head small { color:var(--muted); }
+  .bar-track { height:8px; background:var(--line); border-radius:99px; overflow:hidden; }
+  .bar-fill { height:100%; background:var(--accent); border-radius:99px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+  .status { font-size:.9rem; color:var(--muted); min-height:1.2em; margin-top:10px; }
+  .list-note { font-size:.85rem; color:var(--muted); margin-top:16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+
+    <!-- Intro -->
+    <section id="intro">
+      <h1>16 Personality Quiz</h1>
+      <p>Twelve quick questions about how you think, decide and plan. You will get one of sixteen types, with a short description and a breakdown of your preferences.</p>
+      <p class="muted">This is a self-reflection tool for fun and conversation, not a clinical or hiring assessment. Answer with your first instinct.</p>
+      <button class="btn primary" id="startBtn">Start the quiz</button>
+    </section>
+
+    <!-- Quiz -->
+    <section id="quiz" class="hidden">
+      <div class="progress"><div id="progress"></div></div>
+      <div class="step" id="step"></div>
+      <p class="q" id="question"></p>
+      <div id="options"></div>
+      <div class="row"><button class="btn ghost hidden" id="backBtn">Back</button></div>
+    </section>
+
+    <!-- Result -->
+    <section id="result" class="hidden">
+      <div class="muted">Your type</div>
+      <div class="code" id="code"></div>
+      <div class="name" id="name"></div>
+      <div class="muted" id="group"></div>
+      <p id="summary"></p>
+      <div id="bars"></div>
+      <div class="row">
+        <button class="btn ghost" id="copyBtn">Copy result</button>
+        <button class="btn ghost" id="restartBtn">Take it again</button>
+      </div>
+      <div class="status" id="status"></div>
+      <p class="list-note">Each pair is scored from three questions. The percentage shows how strongly your answers leaned toward each side.</p>
+    </section>
+
+  </div>
+</div>
+
+<script>
+  const QUESTIONS = [
+    // Extraverted vs Introverted
+    { text: "After a long week, what recharges you most?", options: [
+      { text: "Going out with a group of friends", pole: "E" },
+      { text: "A quiet evening alone or with one close person", pole: "I" } ] },
+    { text: "At a party, you usually…", options: [
+      { text: "Meet lots of people and move from group to group", pole: "E" },
+      { text: "Settle into a deep conversation with a few people", pole: "I" } ] },
+    { text: "When you have a problem to work through, you prefer to…", options: [
+      { text: "Talk it out with someone as you go", pole: "E" },
+      { text: "Think it through on your own first", pole: "I" } ] },
+
+    // Sensing vs Intuitive
+    { text: "When learning something new, you prefer…", options: [
+      { text: "Concrete examples and clear step-by-step instructions", pole: "S" },
+      { text: "The big idea and how it connects to other ideas", pole: "N" } ] },
+    { text: "When you picture your future, you think more about…", options: [
+      { text: "Practical plans and what you can do now", pole: "S" },
+      { text: "Possibilities and what could be", pole: "N" } ] },
+    { text: "You trust information more when it is…", options: [
+      { text: "Backed by specific facts and firsthand experience", pole: "S" },
+      { text: "Supported by patterns, theory and underlying principles", pole: "N" } ] },
+
+    // Thinking vs Feeling
+    { text: "When deciding between two options, you weigh most heavily…", options: [
+      { text: "Logic and which option works best", pole: "T" },
+      { text: "People's feelings and the values involved", pole: "F" } ] },
+    { text: "A friend's careless mistake hurt someone. Your first instinct is to…", options: [
+      { text: "Point out what went wrong so it gets fixed", pole: "T" },
+      { text: "Acknowledge how people feel, then talk about the fix", pole: "F" } ] },
+    { text: "In a disagreement, you value most…", options: [
+      { text: "Being fair and applying the same standard to everyone", pole: "T" },
+      { text: "Keeping harmony and everyone's dignity intact", pole: "F" } ] },
+
+    // Judging vs Perceiving
+    { text: "Your workspace or schedule tends to look like…", options: [
+      { text: "Planned out, with lists and firm deadlines", pole: "J" },
+      { text: "Flexible, with options kept open", pole: "P" } ] },
+    { text: "When a trip or project is coming up, you…", options: [
+      { text: "Make a plan early and stick to it", pole: "J" },
+      { text: "Keep it loose and adapt as you go", pole: "P" } ] },
+    { text: "An approaching deadline usually makes you feel…", options: [
+      { text: "Relieved, because you finished ahead of time", pole: "J" },
+      { text: "Energized by working under pressure near the end", pole: "P" } ] }
+  ];
+
+  const PAIRS = [
+    { a: "E", b: "I", aName: "Extraverted", bName: "Introverted" },
+    { a: "S", b: "N", aName: "Sensing", bName: "Intuitive" },
+    { a: "T", b: "F", aName: "Thinking", bName: "Feeling" },
+    { a: "J", b: "P", aName: "Judging", bName: "Perceiving" }
+  ];
+
+  const TYPES = {
+    INTJ: { name: "Architect", summary: "Independent and future-minded. You plan carefully, hold high standards and are happiest when working toward a long-term vision on your own terms." },
+    INTP: { name: "Logician", summary: "Curious and analytical. You enjoy taking ideas apart to see how they really work, and you value precision more than convention." },
+    ENTJ: { name: "Commander", summary: "Decisive and organized. You like setting ambitious goals, marshalling people and resources, and cutting through indecision to get results." },
+    ENTP: { name: "Debater", summary: "Quick and inventive. You enjoy debate, testing new possibilities and finding unexpected connections, and you rarely turn down a challenge." },
+    INFJ: { name: "Advocate", summary: "Insightful and principled. You care deeply about meaning and about helping people grow, and you often see where a situation is heading before others do." },
+    INFP: { name: "Mediator", summary: "Reflective and idealistic. You are guided by personal values, notice what matters emotionally, and look for authenticity in your work and relationships." },
+    ENFJ: { name: "Protagonist", summary: "Warm and persuasive. You naturally bring people together, encourage their potential and communicate in a way that inspires action." },
+    ENFP: { name: "Campaigner", summary: "Enthusiastic and imaginative. You see possibilities everywhere, connect with people easily and bring energy to new ideas and projects." },
+    ISTJ: { name: "Logistician", summary: "Dependable and methodical. You take responsibilities seriously, value facts and tradition, and are known for finishing what you start." },
+    ISFJ: { name: "Defender", summary: "Caring and loyal. You pay close attention to the needs of people around you and quietly work to keep things steady, safe and well looked after." },
+    ESTJ: { name: "Executive", summary: "Organized and practical. You like clear structures, realistic plans and firm follow-through, and you are good at keeping things running efficiently." },
+    ESFJ: { name: "Consul", summary: "Sociable and considerate. You are attentive to how others feel, enjoy building community and take pride in making people feel included." },
+    ISTP: { name: "Virtuoso", summary: "Calm and hands-on. You are a practical problem solver who likes understanding how tools and systems work, and you stay composed under pressure." },
+    ISFP: { name: "Adventurer", summary: "Gentle and observant. You express your values through creativity and action, live in the present and prefer to let your choices speak for you." },
+    ESTP: { name: "Entrepreneur", summary: "Bold and energetic. You are quick to act, read situations well and thrive on variety, momentum and solving problems as they happen." },
+    ESFP: { name: "Entertainer", summary: "Spontaneous and warm. You enjoy the moment, bring good energy to groups and have a natural gift for making experiences feel fun." }
+  };
+
+  function groupOf(code) {
+    const sn = code[1], tf = code[2], jp = code[3];
+    if (sn === "N" && tf === "T") return "Analysts";
+    if (sn === "N" && tf === "F") return "Diplomats";
+    if (sn === "S" && jp === "J") return "Sentinels";
+    return "Explorers";
+  }
+
+  const LABEL = { E: "Extraverted", I: "Introverted", S: "Sensing", N: "Intuitive", T: "Thinking", F: "Feeling", J: "Judging", P: "Perceiving" };
+
+  const state = { i: 0, picks: [] };
+  let lastResultText = "";
+
+  const $ = (id) => document.getElementById(id);
+
+  function show(which) {
+    ["intro", "quiz", "result"].forEach((id) => $(id).classList.toggle("hidden", id !== which));
+  }
+
+  function startQuiz() {
+    state.i = 0;
+    state.picks = [];
+    show("quiz");
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    const q = QUESTIONS[state.i];
+    $("step").textContent = "Question " + (state.i + 1) + " of " + QUESTIONS.length;
+    $("progress").style.width = (state.i / QUESTIONS.length * 100) + "%";
+    $("question").textContent = q.text;
+    $("backBtn").classList.toggle("hidden", state.i === 0);
+    const box = $("options");
+    box.innerHTML = "";
+    q.options.forEach((opt, idx) => {
+      const b = document.createElement("button");
+      b.className = "btn";
+      b.textContent = opt.text;
+      b.addEventListener("click", () => choose(idx));
+      box.appendChild(b);
+    });
+  }
+
+  function goBack() {
+    if (state.i === 0) return;
+    state.i--;
+    state.picks.pop();
+    renderQuestion();
+  }
+
+  function choose(idx) {
+    state.picks.push(idx);
+    state.i++;
+    if (state.i < QUESTIONS.length) {
+      renderQuestion();
+    } else {
+      $("progress").style.width = "100%";
+      showResult();
+    }
+  }
+
+  function tally() {
+    const c = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+    state.picks.forEach((idx, n) => {
+      c[QUESTIONS[n].options[idx].pole]++;
+    });
+    return c;
+  }
+
+  function showResult() {
+    const c = tally();
+    const code = PAIRS.map((p) => (c[p.a] >= c[p.b] ? p.a : p.b)).join("");
+    const t = TYPES[code];
+
+    $("code").textContent = code;
+    $("name").textContent = t.name;
+    $("group").textContent = groupOf(code);
+    $("summary").textContent = t.summary;
+
+    const bars = $("bars");
+    bars.innerHTML = "";
+    PAIRS.forEach((p) => {
+      const total = c[p.a] + c[p.b];
+      const leftPct = total ? Math.round(c[p.a] / total * 100) : 50;
+      const row = document.createElement("div");
+      row.className = "bar";
+      row.innerHTML =
+        '<div class="bar-head"><span>' + p.aName + ' <small>(' + p.a + ')</small></span>' +
+        '<span><small>(' + p.b + ')</small> ' + p.bName + '</span></div>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + leftPct + '%"></div></div>' +
+        '<div class="bar-head"><span>' + leftPct + '%</span><span>' + (100 - leftPct) + '%</span></div>';
+      bars.appendChild(row);
+    });
+
+    lastResultText = "My 16 Personality result: " + code + " – " + t.name + "\n" + t.summary;
+    $("status").textContent = "";
+    show("result");
+  }
+
+  async function copyResult() {
+    try {
+      await navigator.clipboard.writeText(lastResultText);
+      $("status").textContent = "Copied. You can paste it anywhere.";
+    } catch (e) {
+      $("status").textContent = "Copy is blocked here. Select the text above and copy it manually.";
+    }
+  }
+
+  $("startBtn").addEventListener("click", startQuiz);
+  $("restartBtn").addEventListener("click", startQuiz);
+  $("backBtn").addEventListener("click", goBack);
+  $("copyBtn").addEventListener("click", copyResult);
+
+  show("intro");
+</script>
+</body>
+</html>
