@@ -49,7 +49,7 @@
       <h1>DrNT Tests</h1>
       <p>Two quick tests, twelve questions each. Answer with your first instinct, one question at a time.</p>
       <button class="btn primary" id="start16Btn">16 Personality quiz</button>
-      <button class="btn" id="startGeniusBtn">DrNT Emergenius (4 learning styles)</button>
+      <button class="btn" id="startGeniusBtn">DrNT Emergenius (learning style and working style)</button>
       <p class="muted" style="margin-top:14px">These are self-reflection tools for fun and conversation, not clinical or hiring assessments.</p>
     </section>
 
@@ -167,7 +167,25 @@
       { text: "You always come up with something new", pole: "I" } ] },
     { text: "How would your team describe your best quality?", options: [
       { text: "Dependable: deadlines are always met", pole: "M" },
-      { text: "Supportive: everyone feels backed up", pole: "C" } ] }
+      { text: "Supportive: everyone feels backed up", pole: "C" } ] },
+    { text: "When a task lands on your desk, you usually…", options: [
+      { text: "Settle into a steady rhythm and work through it in order", pole: "ST" },
+      { text: "Dive in fast and sort out the details as you go", pole: "SW" } ] },
+    { text: "Under a tight deadline, you tend to…", options: [
+      { text: "Keep a measured pace and double-check your work", pole: "ST" },
+      { text: "Speed up and make quick calls", pole: "SW" } ] },
+    { text: "In a meeting, you're more likely to…", options: [
+      { text: "Listen first and speak up when you have something to add", pole: "QU" },
+      { text: "Share your view early and freely", pole: "OU" } ] },
+    { text: "When you disagree with an idea, you usually…", options: [
+      { text: "Keep it to yourself or raise it privately afterwards", pole: "QU" },
+      { text: "Say it straight away in the room", pole: "OU" } ] },
+    { text: "Facing a project with an unclear outcome, you prefer…", options: [
+      { text: "A clear plan with set milestones", pole: "PL" },
+      { text: "Room to adjust as things change", pole: "AD" } ] },
+    { text: "When a plan changes at the last minute, you…", options: [
+      { text: "Feel unsettled until you have a new plan", pole: "PL" },
+      { text: "Shift gears and find a new route easily", pole: "AD" } ] }
   ];
 
   const STYLES = [
@@ -175,6 +193,12 @@
     ["M", "Method", "You value clear steps, reliable systems and getting things done properly."],
     ["C", "Connection", "You read people well and keep relationships and shared goals in mind."],
     ["I", "Imagination", "You see possibilities others miss and enjoy building new ideas."]
+  ];
+
+  const WORK_PAIRS = [
+    { a: "ST", b: "SW", aName: "Steady", bName: "Swift" },
+    { a: "QU", b: "OU", aName: "Quiet", bName: "Outspoken" },
+    { a: "PL", b: "AD", aName: "Planned", bName: "Adaptive" }
   ];
 
   const PAIRS = [
@@ -316,9 +340,9 @@
   function showGenius() {
     const c = { L: 0, M: 0, C: 0, I: 0 };
     state.picks.forEach((idx, n) => {
-      c[GENIUS[n].options[idx].pole]++;
+      if (n < 12) c[GENIUS[n].options[idx].pole]++;
     });
-    const total = state.picks.length;
+    const total = 12;
     let top = STYLES[0];
     STYLES.forEach((s) => {
       if (c[s[0]] > c[top[0]]) top = s;
@@ -330,7 +354,7 @@
     $("name").textContent = "DrNT Emergenius";
     $("group").textContent = "";
     $("summary").textContent = top[2];
-    $("note").textContent = "Each style is offered six times across the twelve questions. The percentage shows the share of your picks that went to each style.";
+    $("note").textContent = "Each style is offered six times across the first twelve questions. The working style comes from the last six, two per pair.";
 
     const bars = $("bars");
     bars.innerHTML = "";
@@ -341,6 +365,28 @@
       row.innerHTML =
         '<div class="bar-head"><span>' + s[1] + '</span><span>' + pct + '%</span></div>' +
         '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div>';
+      bars.appendChild(row);
+    });
+
+    const head = document.createElement("div");
+    head.className = "muted";
+    head.style.marginTop = "18px";
+    head.textContent = "Working style";
+    bars.appendChild(head);
+    const w = { ST: 0, SW: 0, QU: 0, OU: 0, PL: 0, AD: 0 };
+    state.picks.slice(12).forEach((idx, n) => {
+      w[GENIUS[n + 12].options[idx].pole]++;
+    });
+    WORK_PAIRS.forEach((p) => {
+      const t = w[p.a] + w[p.b];
+      const leftPct = t ? Math.round(w[p.a] / t * 100) : 50;
+      const row = document.createElement("div");
+      row.className = "bar";
+      row.innerHTML =
+        '<div class="bar-head"><span>' + p.aName + ' <small>(' + p.a + ')</small></span>' +
+        '<span><small>(' + p.b + ')</small> ' + p.bName + '</span></div>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + leftPct + '%"></div></div>' +
+        '<div class="bar-head"><span>' + leftPct + '%</span><span>' + (100 - leftPct) + '%</span></div>';
       bars.appendChild(row);
     });
 
