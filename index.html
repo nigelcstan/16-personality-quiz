@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>16 Personality Quiz</title>
+<title>DrNT Tests</title>
+<meta name="claude:search" content="DrNT Tests: two 12-question self-reflection quizzes. The 16 Personality quiz sorts you into one of 16 types from four pairs of preferences. DrNT Emergenius shows your leading style among Logic, Method, Connection and Imagination. Results include descriptions, percentage breakdowns and a copy button.">
 <style>
   :root { --bg:#f6f5f2; --card:#ffffff; --ink:#1d1d1f; --muted:#6b6b70; --accent:#3b5bdb; --accent-soft:#e7ecfd; --line:#e2e2e6; }
   @media (prefers-color-scheme: dark) {
@@ -27,6 +28,7 @@
   .q { font-size:1.2rem; font-weight:600; margin:0 0 6px; line-height:1.4; }
   .hidden { display:none !important; }
   .code { font-size:3rem; font-weight:800; letter-spacing:.08em; color:var(--accent); margin:4px 0 0; line-height:1.1; }
+  .code.small { font-size:2.2rem; letter-spacing:.02em; }
   .name { font-size:1.2rem; font-weight:600; margin:0 0 10px; }
   .bar { margin:14px 0; }
   .bar-head { display:flex; justify-content:space-between; font-size:.9rem; margin-bottom:6px; }
@@ -44,14 +46,16 @@
 
     <!-- Intro -->
     <section id="intro">
-      <h1>16 Personality Quiz</h1>
-      <p>Twelve quick questions about how you think, decide and plan. You will get one of sixteen types, with a short description and a breakdown of your preferences.</p>
-      <p class="muted">This is a self-reflection tool for fun and conversation, not a clinical or hiring assessment. Answer with your first instinct.</p>
-      <button class="btn primary" id="startBtn">Start the quiz</button>
+      <h1>DrNT Tests</h1>
+      <p>Two quick tests, twelve questions each. Answer with your first instinct, one question at a time.</p>
+      <button class="btn primary" id="start16Btn">16 Personality quiz</button>
+      <button class="btn" id="startGeniusBtn">DrNT Emergenius (4 learning styles)</button>
+      <p class="muted" style="margin-top:14px">These are self-reflection tools for fun and conversation, not clinical or hiring assessments.</p>
     </section>
 
     <!-- Quiz -->
     <section id="quiz" class="hidden">
+      <div class="muted" id="testName"></div>
       <div class="progress"><div id="progress"></div></div>
       <div class="step" id="step"></div>
       <p class="q" id="question"></p>
@@ -61,7 +65,7 @@
 
     <!-- Result -->
     <section id="result" class="hidden">
-      <div class="muted">Your type</div>
+      <div class="muted" id="resultLabel">Your type</div>
       <div class="code" id="code"></div>
       <div class="name" id="name"></div>
       <div class="muted" id="group"></div>
@@ -70,9 +74,10 @@
       <div class="row">
         <button class="btn ghost" id="copyBtn">Copy result</button>
         <button class="btn ghost" id="restartBtn">Take it again</button>
+        <button class="btn ghost" id="menuBtn">Choose another test</button>
       </div>
       <div class="status" id="status"></div>
-      <p class="list-note">Each pair is scored from three questions. The percentage shows how strongly your answers leaned toward each side.</p>
+      <p class="list-note" id="note"></p>
     </section>
 
   </div>
@@ -125,6 +130,53 @@
       { text: "Energized by working under pressure near the end", pole: "P" } ] }
   ];
 
+  // DrNT Emergenius: L = Logic, M = Method, C = Connection, I = Imagination
+  const GENIUS = [
+    { text: "When you face a big decision, what do you lean on first?", options: [
+      { text: "The facts and evidence in front of you", pole: "L" },
+      { text: "Your gut sense of where it could lead", pole: "I" } ] },
+    { text: "A new group project starts. What do you do first?", options: [
+      { text: "Set out the steps, roles and deadlines", pole: "M" },
+      { text: "Check how each person wants to be involved", pole: "C" } ] },
+    { text: "When a plan isn't working, you usually…", options: [
+      { text: "Test each assumption to find the flaw", pole: "L" },
+      { text: "Go back to the process and fix the broken step", pole: "M" } ] },
+    { text: "At a brainstorm, you're most energised when…", options: [
+      { text: "Wild ideas keep coming and build on each other", pole: "I" },
+      { text: "Everyone feels heard and the group gels", pole: "C" } ] },
+    { text: "When two friends disagree, you tend to…", options: [
+      { text: "Look at what each side's argument actually proves", pole: "L" },
+      { text: "Focus on what each person feels and needs", pole: "C" } ] },
+    { text: "Your ideal workspace looks like…", options: [
+      { text: "Organised, labelled and easy to find things", pole: "M" },
+      { text: "Full of sketches, books and open space for ideas", pole: "I" } ] },
+    { text: "When reviewing a report, you focus first on…", options: [
+      { text: "Whether the conclusions follow from the data", pole: "L" },
+      { text: "Whether it follows the required format and checks", pole: "M" } ] },
+    { text: "When explaining an idea, you prefer to…", options: [
+      { text: "Tell a story people can relate to", pole: "C" },
+      { text: "Sketch the big picture and let them explore it", pole: "I" } ] },
+    { text: "In a discussion, you're most convinced by…", options: [
+      { text: "A well-reasoned argument, even if uncomfortable", pole: "L" },
+      { text: "A speaker who clearly cares about the people affected", pole: "C" } ] },
+    { text: "When learning a new skill, you prefer…", options: [
+      { text: "A structured course with practice exercises", pole: "M" },
+      { text: "Experimenting until something clicks", pole: "I" } ] },
+    { text: "Which praise would you rather hear?", options: [
+      { text: "You are always thorough and precise", pole: "L" },
+      { text: "You always come up with something new", pole: "I" } ] },
+    { text: "How would your team describe your best quality?", options: [
+      { text: "Dependable: deadlines are always met", pole: "M" },
+      { text: "Supportive: everyone feels backed up", pole: "C" } ] }
+  ];
+
+  const STYLES = [
+    ["L", "Logic", "You weigh evidence carefully and like ideas to hold up under testing."],
+    ["M", "Method", "You value clear steps, reliable systems and getting things done properly."],
+    ["C", "Connection", "You read people well and keep relationships and shared goals in mind."],
+    ["I", "Imagination", "You see possibilities others miss and enjoy building new ideas."]
+  ];
+
   const PAIRS = [
     { a: "E", b: "I", aName: "Extraverted", bName: "Introverted" },
     { a: "S", b: "N", aName: "Sensing", bName: "Intuitive" },
@@ -159,28 +211,33 @@
     return "Explorers";
   }
 
-  const LABEL = { E: "Extraverted", I: "Introverted", S: "Sensing", N: "Intuitive", T: "Thinking", F: "Feeling", J: "Judging", P: "Perceiving" };
-
-  const state = { i: 0, picks: [] };
+  const state = { test: "16", i: 0, picks: [] };
   let lastResultText = "";
 
   const $ = (id) => document.getElementById(id);
+
+  function items() {
+    return state.test === "genius" ? GENIUS : QUESTIONS;
+  }
 
   function show(which) {
     ["intro", "quiz", "result"].forEach((id) => $(id).classList.toggle("hidden", id !== which));
   }
 
-  function startQuiz() {
+  function startTest(test) {
+    state.test = test;
     state.i = 0;
     state.picks = [];
+    $("testName").textContent = test === "genius" ? "DrNT Emergenius" : "16 Personality";
     show("quiz");
     renderQuestion();
   }
 
   function renderQuestion() {
-    const q = QUESTIONS[state.i];
-    $("step").textContent = "Question " + (state.i + 1) + " of " + QUESTIONS.length;
-    $("progress").style.width = (state.i / QUESTIONS.length * 100) + "%";
+    const qs = items();
+    const q = qs[state.i];
+    $("step").textContent = "Question " + (state.i + 1) + " of " + qs.length;
+    $("progress").style.width = (state.i / qs.length * 100) + "%";
     $("question").textContent = q.text;
     $("backBtn").classList.toggle("hidden", state.i === 0);
     const box = $("options");
@@ -204,7 +261,7 @@
   function choose(idx) {
     state.picks.push(idx);
     state.i++;
-    if (state.i < QUESTIONS.length) {
+    if (state.i < items().length) {
       renderQuestion();
     } else {
       $("progress").style.width = "100%";
@@ -212,23 +269,29 @@
     }
   }
 
-  function tally() {
+  function showResult() {
+    if (state.test === "genius") {
+      showGenius();
+    } else {
+      show16();
+    }
+  }
+
+  function show16() {
     const c = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
     state.picks.forEach((idx, n) => {
       c[QUESTIONS[n].options[idx].pole]++;
     });
-    return c;
-  }
-
-  function showResult() {
-    const c = tally();
     const code = PAIRS.map((p) => (c[p.a] >= c[p.b] ? p.a : p.b)).join("");
     const t = TYPES[code];
 
+    $("resultLabel").textContent = "Your type";
+    $("code").classList.remove("small");
     $("code").textContent = code;
     $("name").textContent = t.name;
     $("group").textContent = groupOf(code);
     $("summary").textContent = t.summary;
+    $("note").textContent = "Each pair is scored from three questions. The percentage shows how strongly your answers leaned toward each side.";
 
     const bars = $("bars");
     bars.innerHTML = "";
@@ -245,7 +308,44 @@
       bars.appendChild(row);
     });
 
-    lastResultText = "My 16 Personality result: " + code + " – " + t.name + "\n" + t.summary;
+    lastResultText = "My 16 Personality result: " + code + " – " + t.name + " (" + groupOf(code) + ")\n" + t.summary;
+    $("status").textContent = "";
+    show("result");
+  }
+
+  function showGenius() {
+    const c = { L: 0, M: 0, C: 0, I: 0 };
+    state.picks.forEach((idx, n) => {
+      c[GENIUS[n].options[idx].pole]++;
+    });
+    const total = state.picks.length;
+    let top = STYLES[0];
+    STYLES.forEach((s) => {
+      if (c[s[0]] > c[top[0]]) top = s;
+    });
+
+    $("resultLabel").textContent = "Your leading style";
+    $("code").classList.add("small");
+    $("code").textContent = top[1];
+    $("name").textContent = "DrNT Emergenius";
+    $("group").textContent = "";
+    $("summary").textContent = top[2];
+    $("note").textContent = "Each style is offered six times across the twelve questions. The percentage shows the share of your picks that went to each style.";
+
+    const bars = $("bars");
+    bars.innerHTML = "";
+    STYLES.forEach((s) => {
+      const pct = total ? Math.round(c[s[0]] / total * 100) : 0;
+      const row = document.createElement("div");
+      row.className = "bar";
+      row.innerHTML =
+        '<div class="bar-head"><span>' + s[1] + '</span><span>' + pct + '%</span></div>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div>';
+      bars.appendChild(row);
+    });
+
+    lastResultText = "My DrNT Emergenius result: leading style " + top[1] + "\n" + top[2] + "\n" +
+      STYLES.map((s) => s[1] + " " + (total ? Math.round(c[s[0]] / total * 100) : 0) + "%").join(", ");
     $("status").textContent = "";
     show("result");
   }
@@ -259,8 +359,10 @@
     }
   }
 
-  $("startBtn").addEventListener("click", startQuiz);
-  $("restartBtn").addEventListener("click", startQuiz);
+  $("start16Btn").addEventListener("click", () => startTest("16"));
+  $("startGeniusBtn").addEventListener("click", () => startTest("genius"));
+  $("restartBtn").addEventListener("click", () => startTest(state.test));
+  $("menuBtn").addEventListener("click", () => show("intro"));
   $("backBtn").addEventListener("click", goBack);
   $("copyBtn").addEventListener("click", copyResult);
 
