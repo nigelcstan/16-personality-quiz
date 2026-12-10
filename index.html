@@ -174,18 +174,27 @@
     { text: "Under a tight deadline, you tend to…", options: [
       { text: "Keep a measured pace and double-check your work", pole: "ST" },
       { text: "Speed up and make quick calls", pole: "SW" } ] },
+    { text: "When you start a new kind of task, you tend to…", options: [
+      { text: "Take your time to understand each step before moving on", pole: "ST" },
+      { text: "Jump in and learn by doing", pole: "SW" } ] },
     { text: "In a meeting, you're more likely to…", options: [
       { text: "Listen first and speak up when you have something to add", pole: "QU" },
       { text: "Share your view early and freely", pole: "OU" } ] },
     { text: "When you disagree with an idea, you usually…", options: [
       { text: "Keep it to yourself or raise it privately afterwards", pole: "QU" },
       { text: "Say it straight away in the room", pole: "OU" } ] },
+    { text: "In a group discussion, you're more likely to…", options: [
+      { text: "Read the room and join in once you're sure of your point", pole: "QU" },
+      { text: "Jump in with your thoughts as the conversation moves", pole: "OU" } ] },
     { text: "Facing a project with an unclear outcome, you prefer…", options: [
       { text: "A clear plan with set milestones", pole: "PL" },
       { text: "Room to adjust as things change", pole: "AD" } ] },
     { text: "When a plan changes at the last minute, you…", options: [
       { text: "Feel unsettled until you have a new plan", pole: "PL" },
-      { text: "Shift gears and find a new route easily", pole: "AD" } ] }
+      { text: "Shift gears and find a new route easily", pole: "AD" } ] },
+    { text: "Given a free afternoon with no agenda, you…", options: [
+      { text: "Make a quick list of what you'd like to get through", pole: "PL" },
+      { text: "Go with the flow and see where the afternoon takes you", pole: "AD" } ] }
   ];
 
   const STYLES = [
@@ -354,7 +363,7 @@
     $("name").textContent = "DrNT Emergenius";
     $("group").textContent = "";
     $("summary").textContent = top[2];
-    $("note").textContent = "Each style is offered six times across the first twelve questions. The working style comes from the last six, two per pair.";
+    $("note").textContent = "Each style is offered six times across the first twelve questions. The working style comes from the last nine, three per pair.";
 
     const bars = $("bars");
     bars.innerHTML = "";
