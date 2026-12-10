@@ -371,8 +371,8 @@
     } else {
       $("resultLabel").textContent = "Your balance";
       $("code").textContent = tied.length === 2 ? "Bi" : tied.length === 3 ? "Tri" : "Quad";
-      $("name").textContent = tied.length === 4 ? "Balanced across all four styles" : "Balanced in " + listed;
-      $("summary").textContent = tied.length === 4 ? "You use all four styles about equally. No single style leads." : "You are " + (tied.length === 2 ? "bi" : "tri") + "-balanced in " + listed + ". No single style leads.";
+      $("name").textContent = "Balanced in " + listed;
+      $("summary").textContent = "You are " + (tied.length === 2 ? "bi" : tied.length === 3 ? "tri" : "quad") + "-balanced in " + listed + ". No single style leads.";
     }
     $("note").textContent = "Each style is offered six times across the first twelve questions. The working style comes from the last nine, three per pair.";
 
