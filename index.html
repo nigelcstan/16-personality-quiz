@@ -357,12 +357,23 @@
       if (c[s[0]] > c[top[0]]) top = s;
     });
 
-    $("resultLabel").textContent = "Your leading style";
-    $("code").classList.add("small");
-    $("code").textContent = top[1];
-    $("name").textContent = "DrNT Emergenius";
+    const maxCount = Math.max(c.L, c.M, c.C, c.I);
+    const tied = STYLES.filter((s) => c[s[0]] === maxCount);
+    const names = tied.map((s) => s[1]);
+    const listed = names.length === 2 ? names.join(" and ") : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
     $("group").textContent = "";
-    $("summary").textContent = top[2];
+    $("code").classList.add("small");
+    if (tied.length === 1) {
+      $("resultLabel").textContent = "Your leading style";
+      $("code").textContent = top[1];
+      $("name").textContent = "DrNT Emergenius";
+      $("summary").textContent = top[2];
+    } else {
+      $("resultLabel").textContent = "Your balance";
+      $("code").textContent = tied.length === 2 ? "Bi" : tied.length === 3 ? "Tri" : "Quarter";
+      $("name").textContent = tied.length === 4 ? "Balanced across all four styles" : "Balanced between " + listed;
+      $("summary").textContent = "No single style leads. You use " + (tied.length === 4 ? "all four styles" : listed) + " about equally.";
+    }
     $("note").textContent = "Each style is offered six times across the first twelve questions. The working style comes from the last nine, three per pair.";
 
     const bars = $("bars");
@@ -399,7 +410,7 @@
       bars.appendChild(row);
     });
 
-    lastResultText = "My DrNT Emergenius result: leading style " + top[1] + "\n" + top[2] + "\n" +
+    lastResultText = "My DrNT Emergenius result: " + (tied.length === 1 ? "leading style " + top[1] : $("name").textContent) + "\n" + $("summary").textContent + "\n" +
       STYLES.map((s) => s[1] + " " + (total ? Math.round(c[s[0]] / total * 100) : 0) + "%").join(", ");
     $("status").textContent = "";
     show("result");
