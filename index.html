@@ -38,6 +38,7 @@
   .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
   .status { font-size:.9rem; color:var(--muted); min-height:1.2em; margin-top:10px; }
   .list-note { font-size:.85rem; color:var(--muted); margin-top:16px; }
+  #summary { white-space: pre-line; }
 </style>
 </head>
 <body>
@@ -372,7 +373,7 @@
       $("resultLabel").textContent = "Your balance";
       $("code").textContent = tied.length === 2 ? "Bi" : tied.length === 3 ? "Tri" : "Quad";
       $("name").textContent = "Balanced in " + listed;
-      $("summary").textContent = "You are " + (tied.length === 2 ? "bi" : tied.length === 3 ? "tri" : "quad") + "-balanced in " + listed + ". No single style leads.";
+      $("summary").textContent = "You are " + (tied.length === 2 ? "bi" : tied.length === 3 ? "tri" : "quad") + "-balanced in " + listed + ". No single style leads. You use these styles about equally:\n" + tied.map((s) => s[1] + ": " + s[2]).join("\n");
     }
     $("note").textContent = "Each style is offered six times across the first twelve questions. The working style comes from the last nine, three per pair.";
 
